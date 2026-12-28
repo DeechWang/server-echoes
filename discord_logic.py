@@ -7,17 +7,15 @@ class DiscordSelfBot:
     def __init__(self):
         """
         Initialize the Discord self bot with configuration and setup.
-        Loads config from config.json and sets up the bot with required intents.
+        Loads config from config.json and sets up the bot.
         """
         self.config = self._load_config()
         self.token = self.config.get('credentials', {}).get('Token', '')
         self.prefix = '!'
 
         # Setup bot with self_bot=True
-        intents = discord.Intents.all()
         self.client = commands.Bot(
             command_prefix=self.prefix,
-            intents=intents,
             self_bot=True
         )
         self.client.remove_command("help")
@@ -67,9 +65,12 @@ class DiscordSelfBot:
         async def on_message(message):
             await self.client.process_commands(message)
 
-            source_channel_ids = [1104477384838758633, 1259607738040979489]
+            #"production"
+            source_channel_ids = [1104477384838758633]
             destination_channel_id = 1331274153638232231
-
+            #"test"
+            #source_channel_ids = [1259607738040979489]
+            #destination_channel_id = 1338207422694559747
             if message.channel.id in source_channel_ids:
                 print(f"\n[DETECTED] Event in channel ID: {message.channel.id}")
 
@@ -188,10 +189,11 @@ class DiscordSelfBot:
         This method blocks until the bot is shut down.
         """
         try:
-            self.client.run(self.token, bot=False)
-        except discord.LoginFailure:
-            raise ValueError("Invalid token in config.json")
+            self.client.run(self.token)
+        except discord.LoginFailure as e:
+            raise ValueError(f"Invalid token in config.json: {str(e)}")
         except Exception as e:
             raise Exception(f"Failed to start bot: {str(e)}")
         finally:
             print("Bot shutting down")
+
